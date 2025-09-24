@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  flight-app:
+    container_name: flight-app
+    image: arjune15pb/flightservice
+    restart: always
+    ports:
+      - 10666:8080
+    depends_on:
+      flightDB:
+        condition: service_healthy
+
+
+
+  flightDB:
+    container_name: flightDB
+    image: mysql
+    restart: always
+    ports:
+      - 6667:3306
+    volumes:
+      - ./sql:/docker-entrypoint-initdb.d
+    environment:
+      MYSQL_ROOT_PASSWORD: 9934838449
+      MYSQL_DATABASE: reservation
+      MYSQL_ROOT_HOST: "%"
+    healthcheck:
+      test: "/usr/bin/mysql --user=root --password=9934838449 --execute \"SHOW DATABASES \""
+      interval: 4s
+      timeout: 30s
+      retries: 5
+
